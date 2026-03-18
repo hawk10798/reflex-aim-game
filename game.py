@@ -40,6 +40,16 @@ STATE_START      = "start"
 STATE_PLAYING    = "playing"
 STATE_GAMEOVER   = "gameover"
 
+# Difficulty settings
+DIFFICULTY_EASY   = "easy"
+DIFFICULTY_MEDIUM = "medium"
+DIFFICULTY_HARD   = "hard"
+DIFFICULTY_DECREMENT = {
+    DIFFICULTY_EASY:   15,
+    DIFFICULTY_MEDIUM: 30,
+    DIFFICULTY_HARD:   50,
+}
+
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
 def lerp_color(a, b, t):
@@ -172,6 +182,7 @@ def main():
     wrong_pos    = None   # (x, y) of the wrongly-clicked target
     wrong_timer  = 0      # ms remaining for the red flash
     WRONG_FLASH  = 500    # ms
+    difficulty   = DIFFICULTY_MEDIUM  # current difficulty setting
 
     # Per-click timer
     click_limit_ms  = TIMER_START_MS
@@ -205,6 +216,10 @@ def main():
         spawn_elapsed       = 0
         explosion_particles = []
         activate_random()
+
+    def get_time_decrement():
+        """Return the TIME_DECREMENT based on current difficulty."""
+        return DIFFICULTY_DECREMENT[difficulty]
 
     # ── Main loop ─────────────────────────────────────────────────────────────
     while True:
@@ -256,7 +271,7 @@ def main():
                     # Spawn explosion at the click point before moving the target
                     explosion_particles += make_explosion(click_pos[0], click_pos[1])
                     score += 1
-                    click_limit_ms = max(200, click_limit_ms - TIMER_DECREMENT)
+                    click_limit_ms = max(250, click_limit_ms - get_time_decrement())
                     time_remaining = click_limit_ms
                     activate_random()
                 else:
@@ -268,9 +283,19 @@ def main():
         btn_cx = WIDTH // 2
         btn_start_cy    = ARENA_CY + 60
         btn_restart_cy  = ARENA_CY + 80
+        btn_diff_cy     = ARENA_CY - 80
 
         if click_pos is not None:
             if state == STATE_START:
+                # Check difficulty button
+                if abs(click_pos[0] - btn_cx) <= 110 and abs(click_pos[1] - btn_diff_cy) <= 26:
+                    if difficulty == DIFFICULTY_EASY:
+                        difficulty = DIFFICULTY_MEDIUM
+                    elif difficulty == DIFFICULTY_MEDIUM:
+                        difficulty = DIFFICULTY_HARD
+                    else:
+                        difficulty = DIFFICULTY_EASY
+                # Check start button
                 bx, by = btn_cx, btn_start_cy
                 if abs(click_pos[0] - bx) <= 110 and abs(click_pos[1] - by) <= 26:
                     start_game()
@@ -352,6 +377,13 @@ def main():
 
             draw_text_centered(screen, "Ready?", font_score, TEXT_MAIN,
                                ARENA_CX, ARENA_CY - 30)
+
+            # Difficulty button
+            diff_text = f"Difficulty: {difficulty.upper()}"
+            hover_diff = (abs(mouse_pos[0] - btn_cx) <= 110 and
+                          abs(mouse_pos[1] - btn_diff_cy) <= 26)
+            draw_button(screen, font_btn, diff_text,
+                        btn_cx, btn_diff_cy, hover=hover_diff)
 
             hover = (abs(mouse_pos[0] - btn_cx) <= 110 and
                      abs(mouse_pos[1] - btn_start_cy) <= 26)
