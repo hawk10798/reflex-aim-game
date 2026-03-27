@@ -7,13 +7,48 @@ This file provides guidelines and context for automated agents working on this p
 - **Language:** Python
 - **Framework:** pygame (for 2D graphics and game loop)
 - **Entry Point:** `python game.py`
-- **Single File Architecture:** All game logic resides in `game.py`
+- **Architecture:** Multi-game launcher with individual game modules
+
+## Project Structure
+
+```
+game.py              # Main menu and game launcher
+games/
+    __init__.py      # Game registry (GAME_REGISTRY)
+    reflex.py        # Reflex Aim game
+requirements.txt     # Python dependencies
+README.md            # Project documentation
+AGENTS.md            # This file
+```
 
 ## Dependencies
 
 | Package | Purpose |
 | ------- | ------- |
 | `pygame` | 2D graphics, game loop, input handling, sound |
+
+## Adding New Games
+
+To add a new game to the menu:
+
+1. Create a new file in `games/` (e.g., `games/memory.py`)
+2. Implement a `run(screen, clock, fonts)` function that:
+   - Takes `screen` (pygame.Surface), `clock` (pygame.time.Clock), `fonts` (tuple of 6 fonts)
+   - Returns `(score, difficulty)` on completion, or `None` if quit via ESC
+   - Includes a `generate_thumbnail()` function returning a pygame.Surface (120x80 px)
+3. Register the game in `games/__init__.py` by importing and adding to `load_games()`
+
+Example game structure:
+```python
+def generate_thumbnail():
+    thumb = pygame.Surface((120, 80), pygame.SRCALPHA)
+    # Draw thumbnail preview...
+    return thumb
+
+def run(screen, clock, fonts):
+    # Game implementation
+    return score, difficulty
+```
 
 ## Code Style Guidelines
 
@@ -25,9 +60,10 @@ When making contributions, follow these conventions:
 - **Variables:** `snake_case` (e.g., `active_pos`, `wrong_timer`, `score`)
 
 ### Code Organization
+- Each game is self-contained in its own file under `games/`
 - Use section headers with box characters: `# ── Section Name ──`
 - Group related constants together at the top of the file
-- Helper functions should precede the main game loop
+- Helper functions should precede the main game logic
 - Keep functions focused and under 50 lines when possible
 
 ### Comments
@@ -41,54 +77,12 @@ When making contributions, follow these conventions:
 - No trailing whitespace
 - One blank line between function definitions
 
-## Project Structure
-
-```
-game.py          # Main game file (entry point)
-requirements.txt # Python dependencies (optional)
-README.md        # Project documentation
-AGENTS.md        # This file
-```
-
-## Key Components
-
-### Core Features
-
-- Real-time gameplay with 60 FPS rendering
-- Particle explosion effects on successful hits
-- Gradient-styled UI buttons with hover effects
-- Smooth color transitions and animations
-
-### Controls
-
-- Mouse click - Select target / interact with buttons
-- ESC - Quit game
-
-### Difficulty Levels
-
-Easy, Medium, Hard
-
 ## Game States
 
-The game implements three main states:
-- `start` - Title screen with difficulty selection
-- `playing` - Active gameplay with timer
+Each game implements three main states:
+- `start` - Game-specific start screen (e.g., difficulty selection)
+- `playing` - Active gameplay
 - `gameover` - Score display with replay option
-
-## Adding New Features
-
-1. **Visual Effects:** Add functions similar to `make_explosion()` and `lerp_color()`
-2. **UI Elements:** Follow the pattern in `draw_button()` for consistent styling
-3. **Game Mechanics:** Extend the main loop in the `playing` state
-4. **Difficulty Tuning:** Adjust constants in the `TIMER_*` range
-
-## Testing
-
-This project uses manual gameplay testing. When adding features:
-1. Test all three difficulty levels
-2. Verify timer behavior is correct
-3. Check visual effects render properly
-4. Ensure game over conditions work
 
 ## Common Commands
 
@@ -98,16 +92,22 @@ pip install pygame
 
 # Run the game
 python game.py
-
-# Development (no special commands needed - single file)
 ```
 
 ## Color Palette
 
 The game uses a dark theme with neon accents:
-- Background: Dark gray/black tones
+- Background: Dark gray/black tones (`BG`)
 - Active Target: Cyan (`TARGET_ACTIVE`)
-- Inactive/Error: Red tones
-- UI Buttons: Purple gradients
+- Inactive/Error: Red tones (`TARGET_WRONG`)
+- UI Buttons: Purple gradients (`BUTTON_A`, `BUTTON_B`)
 - Timer Bar: Green → Yellow → Red gradient
 
+## Testing
+
+This project uses manual gameplay testing. When adding features:
+1. Test all three difficulty levels
+2. Verify timer behavior is correct
+3. Check visual effects render properly
+4. Ensure game over conditions work
+5. Test ESC key returns to menu correctly

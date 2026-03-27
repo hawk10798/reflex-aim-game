@@ -1,14 +1,13 @@
-# Reflex Aim Game
+# Game Center
 
-A fast-paced reflex training game built with Python and pygame. Test your reaction speed by clicking targets before time runs out.
+A collection of reflex and skill-based games built with Python and pygame.
 
 ## Table of Contents
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
-- [Controls](#controls)
-- [Difficulty Levels](#difficulty-levels)
-- [Features](#features)
+- [Available Games](#available-games)
+- [Adding New Games](#adding-new-games)
 - [Contributing](#contributing)
 
 ## Requirements
@@ -35,31 +34,27 @@ Start the game by running:
 python game.py
 ```
 
-## Controls
+Navigate the menu and click on a game to play.
 
-- **Mouse click** - Select the target / interact with buttons
-- **ESC** - Quit the game
+## Available Games
 
-## Difficulty Levels
+### Reflex Aim
+Test your reflexes by clicking targets before time runs out. Choose from Easy, Medium, or Hard difficulty.
 
-- **Easy** - 3000ms timer, loses 15ms per hit
-- **Medium** - 3000ms timer, loses 30ms per hit
-- **Hard** - 3000ms timer, loses 50ms per hit
+**Controls:**
+- **Mouse click** - Select the target
+- **ESC** - Quit to menu
 
-## Features
+## Adding New Games
 
-- Real-time gameplay with 60 FPS rendering
-- Interactive glowing target with visual feedback
-- Particle explosion effects on successful hits
-- Gradient-styled UI buttons with hover effects
-- Smooth color transitions and animations
-- Three difficulty levels with progressive challenge
-- Dark theme with neon accent colors
+New games can be added by creating a file in the `games/` directory. Each game must:
+
+1. Implement a `run(screen, clock, fonts)` function
+2. Include a `generate_thumbnail()` function that returns a 120x80 px pygame.Surface
+3. Return `(score, difficulty)` on completion, or `None` if ESC is pressed
+
+Register the game in `games/__init__.py` to add it to the menu.
 
 ## Contributing
 
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
-
-### Difficulty Levels
-
-Easy, Medium, Hard
